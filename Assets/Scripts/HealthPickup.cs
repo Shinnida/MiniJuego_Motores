@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class HealthPickup : MonoBehaviour
 {
-    public int healAmount = 1; 
-
+    public int healAmount = 1;
+    [SerializeField] private AudioClip healSound;
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag("Player"))
@@ -12,8 +12,15 @@ public class HealthPickup : MonoBehaviour
 
             if (playerHealth != null)
             {
-                playerHealth.Heal(healAmount); 
+                playerHealth.Heal(healAmount);
+
+                if (healSound != null)
+                {
+                    AudioSource.PlayClipAtPoint(healSound, transform.position);
+                }
+
                 Destroy(gameObject); 
+
             }
         }
     }
