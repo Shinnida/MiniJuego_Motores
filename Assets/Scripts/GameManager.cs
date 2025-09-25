@@ -1,62 +1,54 @@
-using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+
+using TMPro; 
 
 public class GameManager : MonoBehaviour
 {
-    public static GameManager Instance { get; private set; }
+    public static GameManager Instance;
 
-    [Header("Player Stats")]
-    [SerializeField] private int maxLives = 5;
-    [SerializeField] private int currentLives;
-    [SerializeField] private int score;
+    public int score = 0;
+    public int winScore = 100;
 
-    [Header("UI")]
-    [SerializeField] private TMP_Text scoreText;
-    [SerializeField] private TMP_Text lifeText;
+    [SerializeField] private TextMeshProUGUI scoreText; 
 
     private void Awake()
     {
         if (Instance == null)
+        {
             Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
         else
+        {
             Destroy(gameObject);
+        }
     }
 
     private void Start()
     {
-        currentLives = maxLives;
-        UpdateUI();
+        UpdateScoreUI();
     }
 
     public void AddScore(int amount)
     {
         score += amount;
-        UpdateUI();
-    }
+        UpdateScoreUI();
 
-    public void AddLife(int amount)
-    {
-        currentLives = Mathf.Min(currentLives + amount, maxLives);
-        UpdateUI();
-    }
-
-    public void TakeDamage(int amount)
-    {
-        currentLives -= amount;
-        if (currentLives <= 0)
+        if (score >= winScore)
         {
-            currentLives = 0;
-            Debug.Log("Game Over!");
+            WinGame();
         }
-        UpdateUI();
     }
 
-    private void UpdateUI()
+    private void UpdateScoreUI()
     {
         if (scoreText != null)
-            scoreText.text = $"Score: {score}";
+            scoreText.text = "Score: " + score;
+    }
 
-        if (lifeText != null)
-            lifeText.text = $"Vida: {currentLives}/{maxLives}";
+    private void WinGame()
+    {
+        UnityEngine.SceneManagement.SceneManager.LoadScene("Win");
     }
 }
